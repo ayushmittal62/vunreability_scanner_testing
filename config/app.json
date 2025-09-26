@@ -169,8 +169,8 @@
   
   "thirdParty": {
     "slack": {
-      "webhookUrl": "https://hooks.slack.com/services/T1234567/B1234567/1234567890abcdefghijklmn",
-      "botToken": "xoxb-FAKE-TOKEN-FOR-TESTING-1234567890-1234567890-1234567890abcdefghijklmn"
+      "webhookUrl": "https://hooks.slack.com/services/FAKE/TESTING/OnlyForVulnerabilityScanning",
+      "botToken": "xoxb-FAKE-TOKEN-FOR-TESTING-VulnerabilityScanner-TestOnly"
     },
     "github": {
       "personalAccessToken": "ghp_FAKE_TEST_TOKEN_FOR_VULNERABILITY_SCANNER",

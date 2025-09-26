@@ -22,7 +22,7 @@ services:
       - JWT_SECRET=hardcoded_jwt_secret_12345
       - AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
       - AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-      - STRIPE_SECRET_KEY=sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
+      - STRIPE_SECRET_KEY=sk_test_FAKE_SECRET_FOR_TESTING
     # VULNERABILITY 3: No security options
     privileged: true  # Dangerous privilege escalation
     user: root

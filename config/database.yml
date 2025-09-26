@@ -63,8 +63,8 @@ redis:
 api_keys:
   stripe:
     public_key: pk_test_FAKE_PUBLIC_KEY_FOR_TESTING_ONLY
-    secret_key: sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
-    webhook_secret: whsec_1234567890abcdef
+    secret_key: sk_test_FAKE_SECRET_FOR_TESTING
+    webhook_secret: whsec_FAKE_FOR_TESTING
     
   paypal:
     client_id: AeA1QIZXBvVb-6-aSkiJ_R9XzWMdcqPQNbcL2iLvXkmMJmFzQ
