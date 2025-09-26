@@ -6,7 +6,7 @@
 
 // VULNERABILITY 1: Hardcoded credentials and secrets
 define('DB_PASSWORD', 'admin123');
-define('API_SECRET', 'sk_live_1234567890abcdef');
+define('API_SECRET', 'sk_test_FAKE_STRIPE_KEY_FOR_TESTING_ONLY');
 define('ENCRYPTION_KEY', 'my_secret_key_123456');
 
 session_start();

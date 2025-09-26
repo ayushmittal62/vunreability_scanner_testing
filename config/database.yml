@@ -62,7 +62,7 @@ redis:
 # VULNERABILITY 6: API keys and secrets
 api_keys:
   stripe:
-    public_key: pk_live_1234567890abcdef
+    public_key: pk_test_FAKE_PUBLIC_KEY_FOR_TESTING_ONLY
     secret_key: sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
     webhook_secret: whsec_1234567890abcdef
     
@@ -76,7 +76,7 @@ api_keys:
     region: us-east-1
     
   google:
-    api_key: AIzaSyBvOkBoPQfMD-_rNuyYj8G7EJqJrZKlMjQ
+    api_key: AIza_FAKE_GOOGLE_API_KEY_FOR_TESTING_ONLY
     client_id: 1234567890-abcdefghijklmnopqrstuvwxyz.apps.googleusercontent.com
     client_secret: GOCSPX-1234567890abcdefghijklmnop
 
@@ -145,15 +145,15 @@ security:
 # VULNERABILITY 11: Third-party service credentials  
 services:
   twilio:
-    account_sid: "AC1234567890abcdef1234567890abcdef"
-    auth_token: "1234567890abcdef1234567890abcdef"
+    account_sid: "AC_FAKE_TWILIO_SID_FOR_TESTING_ONLY"
+    auth_token: "FAKE_TWILIO_AUTH_TOKEN_FOR_TESTING"
     
   slack:
-    webhook_url: "https://hooks.slack.com/services/T1234567/B1234567/1234567890abcdefghijklmn"
-    bot_token: "xoxb-FAKE-TOKEN-FOR-TESTING-1234567890-1234567890-1234567890abcdefghijklmn"
+    webhook_url: "https://hooks.slack.com/services/FAKE/TESTING/OnlyForVulnerabilityScanning"
+    bot_token: "xoxb-FAKE-TOKEN-FOR-TESTING-VulnerabilityScanner-TestOnly"
     
   github:
-    personal_access_token: "ghp_1234567890abcdefghijklmnopqrstuvwxyz123"
+    personal_access_token: "ghp_FAKE_GITHUB_TOKEN_FOR_TESTING_ONLY"
     webhook_secret: "github_webhook_secret_123"
 
 # VULNERABILITY 12: FTP and file transfer credentials

@@ -20,7 +20,7 @@ const port = 3000;
 // VULNERABILITY 1: Hardcoded secrets and credentials
 const JWT_SECRET = "hardcoded_jwt_secret_123";
 const DB_PASSWORD = "admin123";
-const API_KEY = "sk_live_1234567890abcdef";
+const API_KEY = "sk_test_FAKE_STRIPE_KEY_FOR_TESTING_ONLY";
 const ENCRYPTION_KEY = "my_secret_key_123456789012345";
 
 // VULNERABILITY 2: Database connection with hardcoded credentials

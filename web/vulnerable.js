@@ -16,8 +16,8 @@ window.APP_CONFIG = {
     dbPass: "DatabaseRootPassword123!",
     awsAccessKey: "AKIAIOSFODNN7EXAMPLE",
     awsSecretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-    stripePublishableKey: "pk_live_1234567890abcdef",
-    googleMapsApiKey: "AIzaSyBvOkBoPQfMD-_rNuyYj8G7EJqJrZKlMjQ",
+    stripePublishableKey: "pk_test_FAKE_PUBLIC_KEY_FOR_TESTING_ONLY",
+    googleMapsApiKey: "AIza_FAKE_GOOGLE_MAPS_KEY_FOR_TESTING",
     debugMode: true,
     logLevel: "debug"
 };

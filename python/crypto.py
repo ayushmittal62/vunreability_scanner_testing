@@ -18,7 +18,7 @@ import secrets
 # VULNERABILITY 1: Hardcoded cryptographic keys
 HARDCODED_KEY = b"this_is_a_secret_key_12345678"
 SECRET_KEY = "MySecretKey123!"
-API_SECRET = "sk_live_1234567890abcdef"
+API_SECRET = "sk_test_FAKE_STRIPE_KEY_FOR_TESTING_ONLY"
 
 # VULNERABILITY 2: Weak random number generation
 def generate_weak_token():

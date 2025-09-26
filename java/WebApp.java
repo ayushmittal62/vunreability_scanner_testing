@@ -37,7 +37,7 @@ public class VulnerableWebApp {
     
     // VULNERABILITY 2: Hardcoded API keys and secrets
     private static final String JWT_SECRET = "hardcoded_jwt_secret_key_12345";
-    private static final String API_KEY = "sk_live_1234567890abcdef";
+    private static final String API_KEY = "sk_test_FAKE_STRIPE_KEY_FOR_TESTING_ONLY";
     private static final String ENCRYPTION_KEY = "MySecretEncryptionKey123!";
 
     @Autowired

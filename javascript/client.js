@@ -4,9 +4,9 @@
  */
 
 // VULNERABILITY 1: Hardcoded API keys and secrets
-const API_KEY = "sk_live_1234567890abcdef";
+const API_KEY = "sk_test_FAKE_STRIPE_KEY_FOR_TESTING_ONLY";
 const SECRET_TOKEN = "secret_client_token_123";
-const STRIPE_PUBLIC_KEY = "pk_live_1234567890abcdef";
+const STRIPE_PUBLIC_KEY = "pk_test_FAKE_PUBLIC_KEY_FOR_TESTING_ONLY";
 
 // VULNERABILITY 2: XSS vulnerabilities
 function displayUserInput(input) {

@@ -18,7 +18,7 @@ services:
     environment:
       # VULNERABILITY 2: Hardcoded secrets in environment
       - MYSQL_ROOT_PASSWORD=SuperSecretPassword123!
-      - API_KEY=sk_live_1234567890abcdef
+      - API_KEY=sk_test_FAKE_STRIPE_KEY_FOR_TESTING_ONLY
       - JWT_SECRET=hardcoded_jwt_secret_12345
       - AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
       - AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY

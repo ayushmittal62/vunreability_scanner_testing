@@ -39,7 +39,7 @@
       "region": "us-east-1"
     },
     "google": {
-      "apiKey": "AIzaSyBvOkBoPQfMD-_rNuyYj8G7EJqJrZKlMjQ",
+      "apiKey": "AIza_FAKE_GOOGLE_API_KEY_FOR_TESTING_ONLY",
       "clientId": "1234567890-abcdefghijklmnopqrstuvwxyz.apps.googleusercontent.com",
       "clientSecret": "GOCSPX-1234567890abcdefghijklmnop"
     }
@@ -173,12 +173,12 @@
       "botToken": "xoxb-FAKE-TOKEN-FOR-TESTING-1234567890-1234567890-1234567890abcdefghijklmn"
     },
     "github": {
-      "personalAccessToken": "ghp_1234567890abcdefghijklmnopqrstuvwxyz123",
+      "personalAccessToken": "ghp_FAKE_TEST_TOKEN_FOR_VULNERABILITY_SCANNER",
       "webhookSecret": "github_webhook_secret_123"
     },
     "twilio": {
-      "accountSid": "AC1234567890abcdef1234567890abcdef",
-      "authToken": "1234567890abcdef1234567890abcdef"
+      "accountSid": "AC_FAKE_TWILIO_SID_FOR_TESTING_ONLY",
+      "authToken": "FAKE_TWILIO_AUTH_TOKEN_FOR_TESTING"
     }
   },
   
