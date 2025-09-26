@@ -13,7 +13,7 @@ define('DATABASE_NAME', 'production_db');
 // VULNERABILITY 2: Hardcoded API keys and secrets
 define('AWS_ACCESS_KEY', 'AKIAIOSFODNN7EXAMPLE');
 define('AWS_SECRET_KEY', 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY');
-define('STRIPE_SECRET_KEY', 'sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR');
+define('STRIPE_SECRET_KEY', 'sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR');
 define('PAYPAL_CLIENT_SECRET', 'EHq6zTpyRh4oDnHs8zQNLkjP7cK5FGnMaB8WeV4YxCs');
 
 // VULNERABILITY 3: JWT and encryption secrets
@@ -210,7 +210,7 @@ if (DEBUG_MODE) {
 // VULNERABILITY 24: License and API keys in comments
 /*
  * Production API Keys:
- * Stripe Live Key: sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
+ * Stripe Live Key: sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
  * AWS Access Key: AKIAIOSFODNN7EXAMPLE  
  * AWS Secret: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
  * 

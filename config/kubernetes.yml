@@ -21,7 +21,7 @@ data:
   # VULNERABILITY 2: Base64 encoded secrets (easily decodable)
   # echo -n 'SuperSecretAPIKey123!' | base64
   api-key: U3VwZXJTZWNyZXRBUElLZXkxMjMh
-  # echo -n 'sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR' | base64
+  # echo -n 'sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR' | base64
   stripe-secret: c2tfbGl2ZV81MUh2akMyU0l2cXl1UW02ZzJRM0p2R0t4OHI5WWZabUNxQjFoSGhS
   # echo -n 'AKIAIOSFODNN7EXAMPLE' | base64
   aws-access-key: QUtJQUlPU0ZPRE5ON0VYQU1QTEU=
@@ -74,7 +74,7 @@ spec:
         - name: JWT_SECRET
           value: "my_jwt_secret_key_123456"
         - name: STRIPE_SECRET_KEY
-          value: "sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR"
+          value: "sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR"
         - name: AWS_ACCESS_KEY_ID
           value: "AKIAIOSFODNN7EXAMPLE"
         - name: AWS_SECRET_ACCESS_KEY

@@ -63,7 +63,7 @@ redis:
 api_keys:
   stripe:
     public_key: pk_live_1234567890abcdef
-    secret_key: sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
+    secret_key: sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
     webhook_secret: whsec_1234567890abcdef
     
   paypal:
@@ -150,7 +150,7 @@ services:
     
   slack:
     webhook_url: "https://hooks.slack.com/services/T1234567/B1234567/1234567890abcdefghijklmn"
-    bot_token: "xoxb-1234567890-1234567890-1234567890abcdefghijklmn"
+    bot_token: "xoxb-FAKE-TOKEN-FOR-TESTING-1234567890-1234567890-1234567890abcdefghijklmn"
     
   github:
     personal_access_token: "ghp_1234567890abcdefghijklmnopqrstuvwxyz123"

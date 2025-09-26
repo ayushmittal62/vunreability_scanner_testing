@@ -230,7 +230,7 @@ INSERT INTO config_settings (setting_name, setting_value, description, is_sensit
 ('db_password', 'DatabasePassword123!', 'Main database password', TRUE),
 ('api_secret_key', 'SuperSecretAPIKey123!', 'API authentication key', TRUE),
 ('jwt_secret', 'my_jwt_secret_key_123456789', 'JWT signing secret', TRUE),
-('stripe_secret_key', 'sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR', 'Stripe payment secret', TRUE),
+('stripe_secret_key', 'sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR', 'Stripe payment secret', TRUE),
 ('aws_access_key', 'AKIAIOSFODNN7EXAMPLE', 'AWS access key', TRUE),
 ('aws_secret_key', 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', 'AWS secret key', TRUE),
 ('admin_email', 'admin@company.com', 'Administrator email address', FALSE),

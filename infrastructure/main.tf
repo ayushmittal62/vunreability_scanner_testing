@@ -473,7 +473,7 @@ locals {
   }
   
   api_keys = {
-    stripe_key = "sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR"
+    stripe_key = "sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR"
     aws_key    = "AKIAIOSFODNN7EXAMPLE"
     aws_secret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
   }

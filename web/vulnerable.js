@@ -5,7 +5,7 @@
 var API_KEY = "SuperSecretAPIKey123!";
 var DATABASE_PASSWORD = "DatabasePassword123!";
 var JWT_SECRET = "JWTSigningKey123456789!";
-var STRIPE_SECRET = "sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR";
+var STRIPE_SECRET = "sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR";
 var ADMIN_PASSWORD = "AdminPassword123!";
 
 // VULNERABILITY 2: Hardcoded credentials in configuration object

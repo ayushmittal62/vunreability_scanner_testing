@@ -25,8 +25,8 @@
   
   "apiKeys": {
     "stripe": {
-      "publishableKey": "pk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR",
-      "secretKey": "sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhRjKmL",
+      "publishableKey": "pk_test_FAKE_KEY_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR",
+      "secretKey": "sk_test_FAKE_SECRET_FOR_TESTING_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhRjKmL",
       "webhookSecret": "whsec_1234567890abcdefghijklmnopqrstuvwxyz"
     },
     "paypal": {
@@ -170,7 +170,7 @@
   "thirdParty": {
     "slack": {
       "webhookUrl": "https://hooks.slack.com/services/T1234567/B1234567/1234567890abcdefghijklmn",
-      "botToken": "xoxb-1234567890-1234567890-1234567890abcdefghijklmn"
+      "botToken": "xoxb-FAKE-TOKEN-FOR-TESTING-1234567890-1234567890-1234567890abcdefghijklmn"
     },
     "github": {
       "personalAccessToken": "ghp_1234567890abcdefghijklmnopqrstuvwxyz123",
