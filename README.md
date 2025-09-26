@@ -2,6 +2,24 @@
 
 ⚠️ **WARNING: This repository contains intentional security vulnerabilities for testing purposes only. DO NOT deploy to production environments!** ⚠️
 
+## 🔒 **IMPORTANT: Test Secrets Notice**
+
+**ALL SECRETS IN THIS REPOSITORY ARE FAKE AND FOR TESTING ONLY**
+
+This repository contains hardcoded API keys, passwords, and other credentials that appear real but are:
+- ✅ **Fake test data** - Not real credentials
+- ✅ **Example patterns** - Based on real formats but invalid
+- ✅ **AWS documentation examples** - Official fake keys from AWS docs
+- ✅ **Generated for testing** - Created specifically for vulnerability detection
+
+**Examples of fake credentials included:**
+- AWS Keys: `AKIAIOSFODNN7EXAMPLE` (official AWS example key)
+- API Keys: `SuperSecretAPIKey123!` (test pattern)
+- Passwords: `DatabasePassword123!` (test pattern)
+- JWT Secrets: `my_super_secret_jwt_key_123456789` (test pattern)
+
+These are intentionally included to test secret detection capabilities of security scanners.
+
 ## Overview
 
 This repository serves as a comprehensive testing environment for vulnerability scanners, containing a diverse collection of security flaws across multiple programming languages, frameworks, and configuration formats. It's designed to help security professionals test and validate their vulnerability detection tools.

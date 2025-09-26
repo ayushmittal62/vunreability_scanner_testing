@@ -1,0 +1,22 @@
+# Git attributes for vulnerability testing repository
+# Mark files containing intentional test secrets
+
+# Configuration files with test secrets
+*.env linguist-generated=true
+*.yml linguist-generated=true
+*.yaml linguist-generated=true
+config/* linguist-generated=true
+
+# Source files with test vulnerabilities  
+python/* linguist-generated=true
+javascript/* linguist-generated=true
+php/* linguist-generated=true
+java/* linguist-generated=true
+web/* linguist-generated=true
+
+# Database and infrastructure files
+database/* linguist-generated=true
+infrastructure/* linguist-generated=true
+
+# Mark all files as test/example code
+* linguist-documentation=true
