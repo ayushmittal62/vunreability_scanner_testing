@@ -1,4 +1,4 @@
-d#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Database interaction module with various SQL injection vulnerabilities
 WARNING: Contains intentional security flaws for testing purposes
