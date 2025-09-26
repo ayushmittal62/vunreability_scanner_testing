@@ -1,0 +1,493 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'CloudFormation template with multiple security vulnerabilities for testing purposes'
+
+# WARNING: Contains intentional security flaws for testing purposes
+
+Parameters:
+  # VULNERABILITY 1: Default parameter values contain secrets
+  DatabasePassword:
+    Type: String
+    Default: 'DatabasePassword123!'  # Hardcoded default password
+    Description: 'Database master password'
+    NoEcho: false  # VULNERABILITY: Should be true to hide password
+  
+  ApiKey:
+    Type: String
+    Default: 'SuperSecretAPIKey123!'  # Hardcoded API key
+    Description: 'Application API key'
+    
+  AdminUsername:
+    Type: String
+    Default: 'admin'
+    Description: 'Administrator username'
+    
+  # VULNERABILITY 2: No parameter constraints
+  InstanceType:
+    Type: String
+    Default: 't3.micro'
+    Description: 'EC2 instance type'
+    # No AllowedValues constraint
+  
+  # VULNERABILITY 3: Subnet parameter allows any CIDR
+  SubnetCIDR:
+    Type: String
+    Default: '0.0.0.0/0'  # Open to entire internet
+    Description: 'Subnet CIDR block'
+
+Resources:
+  # VULNERABILITY 4: VPC with overly broad CIDR
+  VulnerableVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: '10.0.0.0/16'  # Very broad range
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: VulnerableVPC
+
+  # VULNERABILITY 5: Internet Gateway attached to VPC
+  VulnerableIGW:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: VulnerableIGW
+          
+  AttachGateway:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref VulnerableVPC
+      InternetGatewayId: !Ref VulnerableIGW
+
+  # VULNERABILITY 6: Public subnet with auto-assign public IP
+  VulnerableSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VulnerableVPC
+      CidrBlock: '10.0.1.0/24'
+      MapPublicIpOnLaunch: true  # VULNERABILITY: Auto-assign public IPs
+      AvailabilityZone: !Select [0, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: VulnerableSubnet
+
+  # VULNERABILITY 7: Route table with route to internet
+  VulnerableRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VulnerableVPC
+      Tags:
+        - Key: Name
+          Value: VulnerableRouteTable
+
+  VulnerableRoute:
+    Type: AWS::EC2::Route
+    DependsOn: AttachGateway
+    Properties:
+      RouteTableId: !Ref VulnerableRouteTable
+      DestinationCidrBlock: '0.0.0.0/0'  # Route everything to internet
+      GatewayId: !Ref VulnerableIGW
+
+  # VULNERABILITY 8: Security group with overpermissive rules
+  VulnerableSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: 'Vulnerable security group for testing'
+      VpcId: !Ref VulnerableVPC
+      SecurityGroupIngress:
+        # Allow all traffic from anywhere
+        - IpProtocol: '-1'
+          FromPort: 0
+          ToPort: 65535
+          CidrIp: '0.0.0.0/0'  # VULNERABILITY: Open to world
+        # SSH from anywhere  
+        - IpProtocol: 'tcp'
+          FromPort: 22
+          ToPort: 22
+          CidrIp: '0.0.0.0/0'  # VULNERABILITY: SSH open to world
+        # Database port open
+        - IpProtocol: 'tcp'
+          FromPort: 3306
+          ToPort: 3306
+          CidrIp: '0.0.0.0/0'  # VULNERABILITY: Database exposed
+      SecurityGroupEgress:
+        - IpProtocol: '-1'
+          CidrIp: '0.0.0.0/0'  # Allow all outbound
+      Tags:
+        - Key: Name
+          Value: VulnerableSecurityGroup
+
+  # VULNERABILITY 9: EC2 instance with weak configuration
+  VulnerableEC2Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-0abcdef1234567890  # Potentially outdated AMI
+      InstanceType: !Ref InstanceType
+      KeyName: vulnerable-keypair
+      SubnetId: !Ref VulnerableSubnet
+      SecurityGroupIds:
+        - !Ref VulnerableSecurityGroup
+      
+      # VULNERABILITY 10: Associate public IP
+      # (Already done by subnet MapPublicIpOnLaunch)
+      
+      # VULNERABILITY 11: User data with hardcoded secrets
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          export DB_PASSWORD="DatabasePassword123!"
+          export API_KEY="SuperSecretAPIKey123!"
+          export AWS_ACCESS_KEY="AKIAIOSFODNN7EXAMPLE"
+          export AWS_SECRET_KEY="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+          
+          # Download and run setup script without verification
+          curl -s http://setup-scripts.company.com/install.sh | bash
+          
+          # Set dangerous permissions
+          chmod 777 /var/www -R
+          chmod 777 /etc/passwd
+          
+          # Create backdoor user
+          useradd -m -s /bin/bash backdoor
+          echo 'backdoor:backdoorpass123' | chpasswd
+          echo 'backdoor ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+          
+          # Install services with default passwords
+          apt-get update
+          apt-get install -y mysql-server
+          mysql -e "CREATE USER 'root'@'%' IDENTIFIED BY 'root';"
+          mysql -e "GRANT ALL PRIVILEGES ON *.* TO 'root'@'%';"
+          
+      # VULNERABILITY 12: No IAM instance profile
+      # IamInstanceProfile: null
+      
+      # VULNERABILITY 13: No monitoring
+      Monitoring: false
+      
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeType: gp2
+            VolumeSize: 20
+            DeleteOnTermination: true
+            Encrypted: false  # VULNERABILITY: Unencrypted storage
+            
+      Tags:
+        - Key: Name
+          Value: VulnerableInstance
+
+  # VULNERABILITY 14: RDS instance with insecure configuration
+  VulnerableRDSInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceIdentifier: vulnerable-database
+      DBInstanceClass: db.t3.micro
+      Engine: MySQL
+      EngineVersion: '5.7.44'  # VULNERABILITY: Outdated version
+      
+      MasterUsername: root  # VULNERABILITY: Using root user
+      MasterUserPassword: !Ref DatabasePassword  # Uses parameter with default
+      
+      DBName: vulnerable_app
+      AllocatedStorage: 20
+      StorageType: gp2
+      StorageEncrypted: false  # VULNERABILITY: No encryption
+      
+      # VULNERABILITY 15: Publicly accessible database
+      PubliclyAccessible: true
+      
+      VPCSecurityGroups:
+        - !Ref VulnerableSecurityGroup
+      
+      # VULNERABILITY 16: No backup configuration
+      BackupRetentionPeriod: 0  # No backups
+      
+      # VULNERABILITY 17: Skip final snapshot
+      DeleteAutomatedBackups: true
+      DeletionProtection: false
+      
+      # VULNERABILITY 18: Auto minor version upgrade disabled
+      AutoMinorVersionUpgrade: false
+      
+      # VULNERABILITY 19: Maintenance during business hours
+      PreferredMaintenanceWindow: 'Mon:10:00-Mon:11:00'
+      
+      # VULNERABILITY 20: Performance insights disabled
+      EnablePerformanceInsights: false
+      
+      Tags:
+        - Key: Name
+          Value: VulnerableDatabase
+
+  # VULNERABILITY 21: S3 bucket with public access
+  VulnerableS3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'vulnerable-bucket-${AWS::AccountId}-${AWS::Region}'
+      
+      # VULNERABILITY 22: Public read access
+      PublicReadPolicy: true
+      
+      # VULNERABILITY 23: No versioning
+      VersioningConfiguration:
+        Status: Suspended
+      
+      # VULNERABILITY 24: No encryption
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256  # Weak encryption, should use KMS
+      
+      # VULNERABILITY 25: No access logging
+      LoggingConfiguration: {}
+      
+      # VULNERABILITY 26: No lifecycle policy
+      LifecycleConfiguration: {}
+      
+      # VULNERABILITY 27: CORS allows all origins
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins:
+              - '*'  # VULNERABILITY: All origins allowed
+            AllowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+            AllowedHeaders:
+              - '*'  # All headers allowed
+            
+      Tags:
+        - Key: Name
+          Value: VulnerableBucket
+
+  # VULNERABILITY 28: S3 bucket policy allowing public access
+  VulnerableS3BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref VulnerableS3Bucket
+      PolicyDocument:
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: '*'  # VULNERABILITY: Allow anyone
+            Action:
+              - 's3:GetObject'
+              - 's3:ListBucket'
+            Resource:
+              - !Sub '${VulnerableS3Bucket}/*'
+              - !Ref VulnerableS3Bucket
+
+  # VULNERABILITY 29: IAM user with excessive permissions
+  VulnerableIAMUser:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: vulnerable-service-user
+      Policies:
+        - PolicyName: VulnerablePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: '*'  # VULNERABILITY: Full admin access
+                Resource: '*'
+
+  # VULNERABILITY 30: IAM access key for user (should use roles)
+  VulnerableAccessKey:
+    Type: AWS::IAM::AccessKey
+    Properties:
+      UserName: !Ref VulnerableIAMUser
+
+  # VULNERABILITY 31: Lambda function with insecure configuration
+  VulnerableLambdaFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: vulnerable-function
+      Runtime: python3.8  # VULNERABILITY: Outdated runtime
+      Handler: index.handler
+      Code:
+        ZipFile: |
+          import json
+          import os
+          def handler(event, context):
+              # VULNERABILITY: Logging sensitive data
+              print(f"Database password: {os.environ['DB_PASSWORD']}")
+              print(f"API key: {os.environ['API_KEY']}")
+              
+              # VULNERABILITY: No input validation
+              user_input = event.get('user_input', '')
+              exec(user_input)  # Code injection vulnerability
+              
+              return {
+                  'statusCode': 200,
+                  'body': json.dumps('Function executed successfully')
+              }
+      
+      # VULNERABILITY 32: Environment variables with secrets
+      Environment:
+        Variables:
+          DB_PASSWORD: 'LambdaDBPassword123!'
+          API_KEY: 'LambdaAPIKey123!'
+          SECRET_KEY: 'LambdaSecretKey123!'
+      
+      Role: !GetAtt VulnerableLambdaRole.Arn
+      
+      # VULNERABILITY 33: No VPC configuration
+      # VpcConfig: null
+      
+      # VULNERABILITY 34: No dead letter queue
+      # DeadLetterConfig: null
+      
+      # VULNERABILITY 35: No reserved concurrency
+      # ReservedConcurrencyExecutions: null
+
+  # VULNERABILITY 36: Lambda execution role with admin permissions
+  VulnerableLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: vulnerable-lambda-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AdministratorAccess  # VULNERABILITY: Full admin access
+
+  # VULNERABILITY 37: API Gateway without authentication
+  VulnerableApiGateway:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: vulnerable-api
+      Description: 'Vulnerable API Gateway for testing'
+      
+      # VULNERABILITY 38: No API key required
+      ApiKeySourceType: HEADER
+
+  VulnerableApiResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref VulnerableApiGateway
+      ParentId: !GetAtt VulnerableApiGateway.RootResourceId
+      PathPart: 'vulnerable'
+
+  VulnerableApiMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref VulnerableApiGateway
+      ResourceId: !Ref VulnerableApiResource
+      HttpMethod: ANY
+      AuthorizationType: NONE  # VULNERABILITY: No authentication
+      ApiKeyRequired: false   # VULNERABILITY: No API key required
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${VulnerableLambdaFunction.Arn}/invocations'
+
+  # VULNERABILITY 39: CloudWatch log group without encryption
+  VulnerableLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: '/aws/lambda/vulnerable-function'
+      RetentionInDays: 1  # VULNERABILITY: Very short retention
+      # KmsKeyId: null     # VULNERABILITY: No encryption
+
+  # VULNERABILITY 40: SNS topic without encryption
+  VulnerableSNSTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: vulnerable-notifications
+      DisplayName: 'Vulnerable Notifications'
+      # KmsMasterKeyId: null  # VULNERABILITY: No encryption
+
+  # VULNERABILITY 41: SQS queue without encryption
+  VulnerableSQSQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: vulnerable-queue
+      # KmsMasterKeyId: null          # VULNERABILITY: No encryption
+      # RedrivePolicy: null           # VULNERABILITY: No DLQ
+      VisibilityTimeoutSeconds: 3600  # VULNERABILITY: Long timeout
+      MessageRetentionPeriod: 1209600 # VULNERABILITY: Max retention
+
+  # VULNERABILITY 42: ElastiCache cluster without encryption
+  VulnerableElastiCacheCluster:
+    Type: AWS::ElastiCache::CacheCluster
+    Properties:
+      CacheClusterId: vulnerable-cache
+      Engine: redis
+      CacheNodeType: cache.t3.micro
+      NumCacheNodes: 1
+      
+      # VULNERABILITY 43: No encryption in transit
+      TransitEncryptionEnabled: false
+      
+      # VULNERABILITY 44: No encryption at rest
+      AtRestEncryptionEnabled: false
+      
+      # VULNERABILITY 45: No auth token
+      # AuthToken: null
+
+  # VULNERABILITY 46: CloudTrail with weak configuration
+  VulnerableCloudTrail:
+    Type: AWS::CloudTrail::Trail
+    Properties:
+      TrailName: vulnerable-trail
+      S3BucketName: !Ref VulnerableS3Bucket
+      
+      # VULNERABILITY 47: No log file validation
+      EnableLogFileValidation: false
+      
+      # VULNERABILITY 48: No encryption
+      # KMSKeyId: null
+      
+      # VULNERABILITY 49: Not multi-region
+      IsMultiRegionTrail: false
+      
+      # VULNERABILITY 50: No data events
+      IncludeGlobalServiceEvents: false
+
+# VULNERABILITY 51: Outputs expose sensitive information
+Outputs:
+  DatabaseEndpoint:
+    Description: 'RDS instance endpoint'
+    Value: !GetAtt VulnerableRDSInstance.Endpoint.Address
+    
+  DatabasePassword:
+    Description: 'Database password'
+    Value: !Ref DatabasePassword
+    # Should not output passwords
+  
+  AccessKeyId:
+    Description: 'IAM Access Key ID'
+    Value: !Ref VulnerableAccessKey
+    
+  SecretAccessKey:
+    Description: 'IAM Secret Access Key'  
+    Value: !GetAtt VulnerableAccessKey.SecretAccessKey
+    # Should not output secret keys
+    
+  ApiGatewayUrl:
+    Description: 'API Gateway URL'
+    Value: !Sub 'https://${VulnerableApiGateway}.execute-api.${AWS::Region}.amazonaws.com/vulnerable'
+    
+  S3BucketName:
+    Description: 'S3 bucket name'
+    Value: !Ref VulnerableS3Bucket
+    
+  EC2InstanceId:
+    Description: 'EC2 instance ID'
+    Value: !Ref VulnerableEC2Instance
+    
+  # VULNERABILITY 52: Stack outputs with hardcoded secrets
+  HardcodedSecrets:
+    Description: 'Hardcoded secrets (DO NOT USE IN PRODUCTION)'
+    Value: !Sub |
+      API_KEY=SuperSecretAPIKey123!
+      DB_PASSWORD=DatabasePassword123!
+      JWT_SECRET=my_jwt_secret_123456789
+      AWS_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE
+      AWS_SECRET_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY

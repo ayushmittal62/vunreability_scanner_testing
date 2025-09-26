@@ -1,0 +1,351 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: production
+data:
+  # VULNERABILITY 1: Database credentials in ConfigMap
+  database.host: "mysql.production.svc.cluster.local"
+  database.username: "root"
+  database.password: "ProductionDBPassword123!"
+  database.name: "app_production"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+  namespace: production
+type: Opaque
+data:
+  # VULNERABILITY 2: Base64 encoded secrets (easily decodable)
+  # echo -n 'SuperSecretAPIKey123!' | base64
+  api-key: U3VwZXJTZWNyZXRBUElLZXkxMjMh
+  # echo -n 'sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR' | base64
+  stripe-secret: c2tfbGl2ZV81MUh2akMyU0l2cXl1UW02ZzJRM0p2R0t4OHI5WWZabUNxQjFoSGhS
+  # echo -n 'AKIAIOSFODNN7EXAMPLE' | base64
+  aws-access-key: QUtJQUlPU0ZPRE5ON0VYQU1QTEU=
+  # echo -n 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' | base64
+  aws-secret-key: d0phbHJYVXRuRkVNSS9LN01ERU5HL2JQeFJmaUNZRVhBTVBMRUtFWQ==
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-app
+  namespace: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: vulnerable-app
+  template:
+    metadata:
+      labels:
+        app: vulnerable-app
+    spec:
+      # VULNERABILITY 3: Running as root
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+        fsGroup: 0
+      
+      containers:
+      - name: app
+        image: company/vulnerable-app:latest
+        
+        # VULNERABILITY 4: Privileged container
+        securityContext:
+          privileged: true
+          allowPrivilegeEscalation: true
+          runAsNonRoot: false
+          runAsUser: 0
+          capabilities:
+            add:
+              - SYS_ADMIN
+              - NET_ADMIN
+              - SYS_PTRACE
+              - SYS_MODULE
+        
+        # VULNERABILITY 5: Environment variables with secrets
+        env:
+        - name: DB_PASSWORD
+          value: "ProductionDBPassword123!"
+        - name: JWT_SECRET
+          value: "my_jwt_secret_key_123456"
+        - name: STRIPE_SECRET_KEY
+          value: "sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR"
+        - name: AWS_ACCESS_KEY_ID
+          value: "AKIAIOSFODNN7EXAMPLE"
+        - name: AWS_SECRET_ACCESS_KEY
+          value: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+        
+        # VULNERABILITY 6: Host network and IPC
+        hostNetwork: true
+        hostIPC: true
+        hostPID: true
+        
+        # VULNERABILITY 7: Mounting sensitive host paths
+        volumeMounts:
+        - name: docker-sock
+          mountPath: /var/run/docker.sock
+        - name: host-root
+          mountPath: /host
+        - name: proc
+          mountPath: /host/proc
+        - name: sys
+          mountPath: /host/sys
+        
+        # VULNERABILITY 8: No resource limits
+        resources: {}
+        
+        ports:
+        - containerPort: 8080
+          hostPort: 8080
+          protocol: TCP
+        
+        # VULNERABILITY 9: No readiness/liveness probes
+        # readinessProbe: null
+        # livenessProbe: null
+        
+      volumes:
+      - name: docker-sock
+        hostPath:
+          path: /var/run/docker.sock
+          type: Socket
+      - name: host-root
+        hostPath:
+          path: /
+          type: Directory
+      - name: proc
+        hostPath:
+          path: /proc
+          type: Directory
+      - name: sys
+        hostPath:
+          path: /sys
+          type: Directory
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-app-service
+  namespace: production
+spec:
+  selector:
+    app: vulnerable-app
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+  type: LoadBalancer
+  # VULNERABILITY 10: Service exposed to internet without restrictions
+  loadBalancerSourceRanges: []
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all
+  namespace: production
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # VULNERABILITY 11: Network policy allows all traffic
+  - from: []
+  egress:
+  - to: []
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vulnerable-role
+rules:
+# VULNERABILITY 12: Overprivileged RBAC
+- apiGroups: ["*"]
+  resources: ["*"]
+  verbs: ["*"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vulnerable-binding
+subjects:
+- kind: ServiceAccount
+  name: default
+  namespace: production
+roleRef:
+  kind: ClusterRole
+  name: vulnerable-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug-pod
+  namespace: production
+spec:
+  # VULNERABILITY 13: Debug pod with excessive privileges
+  hostNetwork: true
+  hostIPC: true
+  hostPID: true
+  
+  containers:
+  - name: debug
+    image: alpine:latest
+    command: ["/bin/sh"]
+    args: ["-c", "sleep 3600"]
+    
+    securityContext:
+      privileged: true
+      runAsUser: 0
+      capabilities:
+        add:
+          - SYS_ADMIN
+          - NET_ADMIN
+          - SYS_PTRACE
+    
+    volumeMounts:
+    - name: host-root
+      mountPath: /host
+      readOnly: false
+    
+  volumes:
+  - name: host-root
+    hostPath:
+      path: /
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-job
+  namespace: production
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: backup
+            image: company/backup:latest
+            
+            # VULNERABILITY 14: CronJob with hardcoded credentials
+            env:
+            - name: AWS_ACCESS_KEY_ID
+              value: "AKIAIOSFODNN7EXAMPLE"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+            - name: DB_PASSWORD
+              value: "BackupUserPassword123!"
+            
+            securityContext:
+              runAsUser: 0
+              privileged: true
+            
+          restartPolicy: OnFailure
+
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: shared-storage
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  # VULNERABILITY 15: Insecure NFS mount
+  nfs:
+    server: nfs.company.com
+    path: /shared
+  mountOptions:
+    - nfsvers=3
+    - nolock
+    - soft
+    - intr
+
+---
+apiVersion: v1
+kind: Ingress
+metadata:
+  name: app-ingress
+  namespace: production
+  annotations:
+    # VULNERABILITY 16: Ingress without TLS
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
+spec:
+  rules:
+  - host: app.company.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: vulnerable-app-service
+            port:
+              number: 80
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: admin-sa
+  namespace: production
+automountServiceAccountToken: true
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: registry-secret
+  namespace: production
+type: kubernetes.io/dockerconfigjson
+data:
+  # VULNERABILITY 17: Docker registry credentials in plain base64
+  # echo -n '{"auths":{"company-registry.com":{"username":"admin","password":"RegistryPassword123!","auth":"YWRtaW46UmVnaXN0cnlQYXNzd29yZDEyMyE="}}}' | base64
+  .dockerconfigjson: eyJhdXRocyI6eyJjb21wYW55LXJlZ2lzdHJ5LmNvbSI6eyJ1c2VybmFtZSI6ImFkbWluIiwicGFzc3dvcmQiOiJSZWdpc3RyeVBhc3N3b3JkMTIzISIsImF1dGgiOiJZV1J0YVc0NlVtVm5hWE4wY25sUVlYTnpkMjl5WkRFeU15RT0ifX19
+
+---
+apiVersion: v1
+kind: ConfigMap  
+metadata:
+  name: app-scripts
+  namespace: production
+data:
+  # VULNERABILITY 18: Dangerous shell scripts in ConfigMap
+  init.sh: |
+    #!/bin/bash
+    # Initialize application with hardcoded secrets
+    export DB_PASSWORD="ProductionDBPassword123!"
+    export API_KEY="SuperSecretAPIKey123!"
+    
+    # Download and execute remote script without verification
+    curl -s http://setup.company.com/init.sh | bash
+    
+    # Set dangerous permissions
+    chmod 777 /app -R
+    chown root:root /app -R
+    
+  backup.sh: |
+    #!/bin/bash
+    # Backup script with embedded AWS credentials
+    AWS_ACCESS_KEY_ID="AKIAIOSFODNN7EXAMPLE"
+    AWS_SECRET_ACCESS_KEY="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+    
+    # Backup database with credentials in command
+    mysqldump -h mysql.production.svc.cluster.local -u root -pProductionDBPassword123! app_production > /tmp/backup.sql
+    
+    # Upload to S3 without encryption
+    aws s3 cp /tmp/backup.sql s3://company-backups/backup-$(date +%Y%m%d).sql --no-cli-pager

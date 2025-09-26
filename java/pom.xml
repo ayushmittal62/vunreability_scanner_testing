@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.vulnerable</groupId>
+    <artifactId>vulnerable-java-app</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+    
+    <name>Vulnerable Java Application</name>
+    <description>A deliberately vulnerable Java application for security testing</description>
+    
+    <properties>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+    
+    <dependencies>
+        <!-- VULNERABILITY 1: Outdated Spring Framework with known CVEs -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-core</artifactId>
+            <version>4.3.2.RELEASE</version> <!-- CVE-2018-1270, CVE-2018-1271 -->
+        </dependency>
+        
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <version>4.3.2.RELEASE</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <version>1.5.7.RELEASE</version> <!-- Multiple CVEs -->
+        </dependency>
+        
+        <!-- VULNERABILITY 2: Jackson with unsafe default typing -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.9.8</version> <!-- CVE-2019-12086, CVE-2019-14379 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 3: Apache Commons Collections with deserialization issues -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-collections4</artifactId>
+            <version>4.0</version> <!-- CVE-2015-6420 -->
+        </dependency>
+        
+        <dependency>
+            <groupId>commons-collections</groupId>
+            <artifactId>commons-collections</artifactId>
+            <version>3.2.1</version> <!-- CVE-2015-6420, CVE-2017-15708 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 4: Vulnerable XML processing -->
+        <dependency>
+            <groupId>org.apache.santuario</groupId>
+            <artifactId>xmlsec</artifactId>
+            <version>2.0.8</version> <!-- CVE-2019-12400 -->
+        </dependency>
+        
+        <dependency>
+            <groupId>xerces</groupId>
+            <artifactId>xercesImpl</artifactId>
+            <version>2.11.0</version> <!-- XXE vulnerabilities -->
+        </dependency>
+        
+        <!-- VULNERABILITY 5: Outdated MySQL connector -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>5.1.40</version> <!-- CVE-2019-2692 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 6: Vulnerable HTTP client -->
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient</artifactId>
+            <version>4.3.6</version> <!-- CVE-2020-13956 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 7: Insecure JWT library -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt</artifactId>
+            <version>0.6.0</version> <!-- Algorithm confusion vulnerability -->
+        </dependency>
+        
+        <!-- VULNERABILITY 8: Vulnerable Struts (if used) -->
+        <dependency>
+            <groupId>org.apache.struts</groupId>
+            <artifactId>struts2-core</artifactId>
+            <version>2.3.31</version> <!-- CVE-2017-5638, CVE-2017-9791 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 9: Unsafe YAML parsing -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>1.17</version> <!-- CVE-2017-18640 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 10: Vulnerable logging framework -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>2.14.1</version> <!-- CVE-2021-44228 Log4Shell -->
+        </dependency>
+        
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+            <version>2.14.1</version>
+        </dependency>
+        
+        <!-- VULNERABILITY 11: Insecure serialization libraries -->
+        <dependency>
+            <groupId>com.esotericsoftware</groupId>
+            <artifactId>kryo</artifactId>
+            <version>4.0.0</version> <!-- Unsafe deserialization -->
+        </dependency>
+        
+        <!-- VULNERABILITY 12: Vulnerable Apache Commons -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-compress</artifactId>
+            <version>1.18</version> <!-- CVE-2019-12402 -->
+        </dependency>
+        
+        <dependency>
+            <groupId>commons-beanutils</groupId>
+            <artifactId>commons-beanutils</artifactId>
+            <version>1.9.2</version> <!-- CVE-2019-10086 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 13: Vulnerable template engine -->
+        <dependency>
+            <groupId>org.apache.velocity</groupId>
+            <artifactId>velocity</artifactId>
+            <version>1.7</version> <!-- Template injection vulnerabilities -->
+        </dependency>
+        
+        <!-- VULNERABILITY 14: Insecure XML binding -->
+        <dependency>
+            <groupId>javax.xml.bind</groupId>
+            <artifactId>jaxb-api</artifactId>
+            <version>2.2.11</version>
+        </dependency>
+        
+        <!-- VULNERABILITY 15: Vulnerable image processing -->
+        <dependency>
+            <groupId>com.mortennobel</groupId>
+            <artifactId>java-image-scaling</artifactId>
+            <version>0.8.6</version>
+        </dependency>
+        
+        <!-- VULNERABILITY 16: Outdated testing frameworks -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.12</version> <!-- CVE-2020-15250 -->
+            <scope>test</scope>
+        </dependency>
+        
+        <!-- VULNERABILITY 17: Vulnerable build tools -->
+        <dependency>
+            <groupId>org.apache.ant</groupId>
+            <artifactId>ant</artifactId>
+            <version>1.9.6</version> <!-- CVE-2020-1945 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 18: Insecure crypto libraries -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+            <version>1.56</version> <!-- CVE-2018-1000180 -->
+        </dependency>
+        
+        <!-- VULNERABILITY 19: Vulnerable servlet API -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>servlet-api</artifactId>
+            <version>2.5</version> <!-- Outdated -->
+        </dependency>
+        
+        <!-- VULNERABILITY 20: Insecure file upload -->
+        <dependency>
+            <groupId>commons-fileupload</groupId>
+            <artifactId>commons-fileupload</artifactId>
+            <version>1.3.2</version> <!-- CVE-2016-1000031 -->
+        </dependency>
+    </dependencies>
+    
+    <build>
+        <plugins>
+            <!-- VULNERABILITY 21: Outdated Maven compiler -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.6.1</version> <!-- Outdated -->
+                <configuration>
+                    <source>8</source>
+                    <target>8</target>
+                </configuration>
+            </plugin>
+            
+            <!-- VULNERABILITY 22: Insecure Maven plugins -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>1.4.0</version> <!-- Command injection potential -->
+                <configuration>
+                    <executable>java</executable>
+                    <mainClass>com.vulnerable.app.VulnerableWebApp</mainClass>
+                </configuration>
+            </plugin>
+            
+            <!-- VULNERABILITY 23: Vulnerable site plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-site-plugin</artifactId>
+                <version>3.5.1</version> <!-- CVE-2018-11757 -->
+            </plugin>
+            
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>1.5.7.RELEASE</version>
+            </plugin>
+        </plugins>
+    </build>
+    
+    <!-- VULNERABILITY 24: Insecure repositories -->
+    <repositories>
+        <repository>
+            <id>central</id>
+            <url>http://repo1.maven.org/maven2</url> <!-- HTTP instead of HTTPS -->
+            <snapshots>
+                <enabled>true</enabled> <!-- Allows snapshot dependencies -->
+            </snapshots>
+        </repository>
+        
+        <!-- Potentially malicious third-party repository -->
+        <repository>
+            <id>untrusted-repo</id>
+            <url>http://untrusted-maven-repo.com/repository</url>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+    
+    <!-- VULNERABILITY 25: Plugin repositories with HTTP -->
+    <pluginRepositories>
+        <pluginRepository>
+            <id>central</id>
+            <url>http://repo1.maven.org/maven2</url>
+        </pluginRepository>
+    </pluginRepositories>
+    
+    <profiles>
+        <profile>
+            <id>development</id>
+            <properties>
+                <!-- VULNERABILITY 26: Hardcoded credentials in profiles -->
+                <db.username>admin</db.username>
+                <db.password>SuperSecretPassword123!</db.password>
+                <api.key>sk_live_1234567890abcdef</api.key>
+            </properties>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+        </profile>
+    </profiles>
+    
+</project>

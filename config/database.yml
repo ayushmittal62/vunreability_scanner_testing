@@ -1,0 +1,253 @@
+# Database configuration with multiple security vulnerabilities
+# WARNING: Contains intentional security flaws for testing purposes
+
+# VULNERABILITY 1: Database connection with hardcoded credentials
+database:
+  host: localhost
+  port: 3306
+  username: root
+  password: SuperSecretPassword123!  # Hardcoded password
+  database: vulnerable_app
+  ssl: false  # SSL disabled
+  charset: latin1  # Weak character set
+  timeout: 300
+  max_connections: 1000
+  
+  # VULNERABILITY 2: Connection pooling without limits
+  pool:
+    min_size: 10
+    max_size: 1000  # No reasonable limit
+    idle_timeout: 0  # Never timeout idle connections
+    max_lifetime: 0  # Connections never expire
+
+# VULNERABILITY 3: Multiple database credentials exposed
+databases:
+  production:
+    host: prod-db-01.internal
+    username: admin
+    password: ProductionPassword123!
+    database: production_db
+    
+  staging:
+    host: staging-db-01.internal  
+    username: staging_user
+    password: StagingPass456!
+    database: staging_db
+    
+  development:
+    host: dev-db-01.internal
+    username: dev_user  
+    password: DevPassword789!
+    database: dev_db
+
+# VULNERABILITY 4: Cache configuration with secrets
+redis:
+  host: redis.internal
+  port: 6379
+  password: RedisPassword123!
+  database: 0
+  ssl: false
+  timeout: 5000
+  
+  # VULNERABILITY 5: No authentication or encryption
+  cluster:
+    nodes:
+      - host: redis-01.internal
+        port: 6379
+        password: ClusterPass123!
+      - host: redis-02.internal  
+        port: 6379
+        password: ClusterPass123!
+
+# VULNERABILITY 6: API keys and secrets
+api_keys:
+  stripe:
+    public_key: pk_live_1234567890abcdef
+    secret_key: sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
+    webhook_secret: whsec_1234567890abcdef
+    
+  paypal:
+    client_id: AeA1QIZXBvVb-6-aSkiJ_R9XzWMdcqPQNbcL2iLvXkmMJmFzQ
+    client_secret: ECaLPdaGPNn2qKGjqBR_Q1SBKDvP6gB1IkNcF8YoZrPMmPkR
+    
+  aws:
+    access_key_id: AKIAIOSFODNN7EXAMPLE
+    secret_access_key: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+    region: us-east-1
+    
+  google:
+    api_key: AIzaSyBvOkBoPQfMD-_rNuyYj8G7EJqJrZKlMjQ
+    client_id: 1234567890-abcdefghijklmnopqrstuvwxyz.apps.googleusercontent.com
+    client_secret: GOCSPX-1234567890abcdefghijklmnop
+
+# VULNERABILITY 7: Email service credentials
+email:
+  smtp:
+    host: smtp.company.com
+    port: 587
+    username: admin@company.com
+    password: EmailPassword123!
+    encryption: none  # No encryption
+    
+  sendgrid:
+    api_key: SG.1234567890abcdef.1234567890abcdef
+    
+  mailgun:
+    api_key: key-1234567890abcdef1234567890abcdef
+    domain: mg.company.com
+
+# VULNERABILITY 8: Social media API credentials
+social:
+  facebook:
+    app_id: "1234567890123456"
+    app_secret: "1234567890abcdef1234567890abcdef"
+    
+  twitter:
+    consumer_key: "1234567890abcdefghijklmnopqrstuvwxyz"
+    consumer_secret: "1234567890abcdefghijklmnopqrstuvwxyz1234567890abcdef"
+    access_token: "1234567890-1234567890abcdefghijklmnopqrstuvwxyz"
+    access_token_secret: "1234567890abcdefghijklmnopqrstuvwxyz12345"
+    
+  linkedin:
+    client_id: "1234567890ab"
+    client_secret: "1234567890abcdef"
+
+# VULNERABILITY 9: Cloud service credentials
+cloud:
+  azure:
+    tenant_id: "12345678-1234-1234-1234-123456789012"
+    client_id: "12345678-1234-1234-1234-123456789012"
+    client_secret: "12345678-1234-1234-1234-123456789012"
+    subscription_id: "12345678-1234-1234-1234-123456789012"
+    
+  gcp:
+    project_id: "my-project-12345"
+    private_key_id: "1234567890abcdef1234567890abcdef12345678"
+    private_key: "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKB\nwBUSDyFRzgLDmNg+5UMdF8F1M2x1Q5y4WZH3g5xLxFJ4gXVe3nHgQo5fGfP5P2t1\n...\n-----END PRIVATE KEY-----"
+    client_email: "service-account@my-project-12345.iam.gserviceaccount.com"
+
+# VULNERABILITY 10: JWT and encryption secrets
+security:
+  jwt:
+    secret: "my_super_secret_jwt_key_12345"
+    algorithm: HS256
+    expiration: 86400
+    
+  encryption:
+    key: "AES256_encryption_key_hardcoded_12345678"
+    algorithm: AES-256-CBC
+    
+  hashing:
+    salt: "static_salt_for_password_hashing_123"
+    algorithm: md5  # Weak algorithm
+    rounds: 1000   # Too few rounds
+
+# VULNERABILITY 11: Third-party service credentials  
+services:
+  twilio:
+    account_sid: "AC1234567890abcdef1234567890abcdef"
+    auth_token: "1234567890abcdef1234567890abcdef"
+    
+  slack:
+    webhook_url: "https://hooks.slack.com/services/T1234567/B1234567/1234567890abcdefghijklmn"
+    bot_token: "xoxb-1234567890-1234567890-1234567890abcdefghijklmn"
+    
+  github:
+    personal_access_token: "ghp_1234567890abcdefghijklmnopqrstuvwxyz123"
+    webhook_secret: "github_webhook_secret_123"
+
+# VULNERABILITY 12: FTP and file transfer credentials
+file_transfer:
+  ftp:
+    host: ftp.company.com
+    username: ftpuser
+    password: ftp123456
+    port: 21
+    passive: false
+    ssl: false
+    
+  sftp:
+    host: sftp.company.com
+    username: sftpuser
+    password: sftp123456  # Should use key-based auth
+    port: 22
+    
+  s3:
+    bucket: my-company-bucket
+    access_key: AKIAIOSFODNN7EXAMPLE
+    secret_key: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+    region: us-west-2
+
+# VULNERABILITY 13: LDAP configuration
+ldap:
+  host: ldap.company.com
+  port: 389  # Unencrypted LDAP
+  bind_dn: "cn=admin,dc=company,dc=com"
+  bind_password: "LDAPAdminPassword123!"
+  base_dn: "dc=company,dc=com"
+  encryption: none  # No encryption
+
+# VULNERABILITY 14: Monitoring and logging credentials
+monitoring:
+  elasticsearch:
+    host: elasticsearch.internal
+    username: elastic
+    password: ElasticPassword123!
+    
+  datadog:
+    api_key: "1234567890abcdef1234567890abcdef"
+    app_key: "1234567890abcdef1234567890abcdef12345678"
+    
+  newrelic:
+    license_key: "1234567890abcdef1234567890abcdef12345678"
+
+# VULNERABILITY 15: Development and debug settings
+debug:
+  enabled: true
+  level: debug
+  expose_errors: true
+  show_sql_queries: true
+  log_sensitive_data: true  # Dangerous in production
+  
+development:
+  auto_reload: true
+  cache_disabled: true
+  cors_allow_all: true  # Allows all origins
+  csrf_disabled: true   # CSRF protection disabled
+
+# VULNERABILITY 16: Backup and maintenance credentials
+backup:
+  database:
+    host: backup-db.internal
+    username: backup_user
+    password: BackupPassword123!
+    
+  storage:
+    type: s3
+    bucket: company-backups
+    access_key: AKIAIOSFODNN7EXAMPLE
+    secret_key: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+# VULNERABILITY 17: License keys and certificates
+licenses:
+  ssl_certificate: |
+    -----BEGIN CERTIFICATE-----
+    MIIDXTCCAkWgAwIBAgIJAKoK/heBjcOuMA0GCSqGSIb3DQEBBQUAMEUxCzAJBgNV
+    BAYTAkFVMRMwEQYDVQQIDApTb21lLVN0YXRlMSEwHwYDVQQKDBhJbnRlcm5ldCBX
+    aWRnaXRzIFB0eSBMdGQwHhcNMTMxMjE0MTIzNTA5WhcNMjMxMjEyMTIzNTA5WjBF
+    MQswCQYDVQQGEwJBVTETMBEGA1UECAwKU29tZS1TdGF0ZTEhMB8GA1UECgwYSW50
+    ZXJuZXQgV2lkZ2l0cyBQdHkgTHRkMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIB
+    CgKCAQEAxJTwQYrC7h...
+    -----END CERTIFICATE-----
+  
+  ssl_private_key: |
+    -----BEGIN PRIVATE KEY-----
+    MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDElPBBisLuH5Rz
+    NuRJkEXg3xM1H5JhELPxITgAQ3RDQQwjvGNBZ1xEL4sDkGpFZsHkJGwJhCqKLcHg
+    XKyE1UOQ4sSgFN3HQZK7ZKz4jJnQzm4FLkGm5DqJdXOGhUgQ8o5w0vFh2rSpPpDq
+    ...
+    -----END PRIVATE KEY-----
+    
+  software_licenses:
+    enterprise_app: "ENT-1234-5678-9012-ABCD"
+    monitoring_tool: "MON-ABCD-EFGH-1234-5678"

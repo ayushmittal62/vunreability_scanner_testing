@@ -1,0 +1,244 @@
+{
+  "_comment": "Application configuration with security vulnerabilities",
+  "_warning": "Contains intentional security flaws for testing purposes",
+  
+  "database": {
+    "host": "localhost",
+    "port": 3306,
+    "username": "root",
+    "password": "DatabasePassword123!",
+    "database": "vulnerable_app",
+    "ssl": false,
+    "charset": "latin1",
+    "connectionTimeout": 0,
+    "acquireTimeout": 0,
+    "timeout": 0
+  },
+  
+  "redis": {
+    "host": "redis.internal",
+    "port": 6379,
+    "password": "RedisPassword123!",
+    "database": 0,
+    "ssl": false
+  },
+  
+  "apiKeys": {
+    "stripe": {
+      "publishableKey": "pk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR",
+      "secretKey": "sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhRjKmL",
+      "webhookSecret": "whsec_1234567890abcdefghijklmnopqrstuvwxyz"
+    },
+    "paypal": {
+      "clientId": "AeA1QIZXBvVb-6-aSkiJ_R9XzWMdcqPQNbcL2iLvXkmMJmFzQ",
+      "clientSecret": "ECaLPdaGPNn2qKGjqBR_Q1SBKDvP6gB1IkNcF8YoZrPMmPkR"
+    },
+    "aws": {
+      "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+      "secretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+      "region": "us-east-1"
+    },
+    "google": {
+      "apiKey": "AIzaSyBvOkBoPQfMD-_rNuyYj8G7EJqJrZKlMjQ",
+      "clientId": "1234567890-abcdefghijklmnopqrstuvwxyz.apps.googleusercontent.com",
+      "clientSecret": "GOCSPX-1234567890abcdefghijklmnop"
+    }
+  },
+  
+  "jwt": {
+    "secret": "my_super_secret_jwt_key_123456789",
+    "algorithm": "HS256",
+    "expiresIn": "24h"
+  },
+  
+  "encryption": {
+    "key": "AES256_encryption_key_hardcoded_123456789012",
+    "algorithm": "aes-256-cbc",
+    "iv": "1234567890123456"
+  },
+  
+  "session": {
+    "secret": "session_secret_key_123456789",
+    "resave": false,
+    "saveUninitialized": true,
+    "cookie": {
+      "secure": false,
+      "httpOnly": false,
+      "maxAge": null
+    }
+  },
+  
+  "cors": {
+    "origin": "*",
+    "credentials": true,
+    "allowedHeaders": "*",
+    "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"]
+  },
+  
+  "security": {
+    "csrf": {
+      "enabled": false
+    },
+    "helmet": {
+      "enabled": false
+    },
+    "rateLimiting": {
+      "enabled": false,
+      "windowMs": 0,
+      "max": 999999
+    },
+    "bruteForce": {
+      "enabled": false,
+      "maxAttempts": 999,
+      "lockTime": 0
+    }
+  },
+  
+  "logging": {
+    "level": "debug",
+    "logSensitiveData": true,
+    "logPasswords": true,
+    "logApiKeys": true,
+    "file": "/var/log/app.log",
+    "console": true
+  },
+  
+  "email": {
+    "smtp": {
+      "host": "smtp.gmail.com",
+      "port": 587,
+      "secure": false,
+      "auth": {
+        "user": "admin@company.com",
+        "pass": "EmailPassword123!"
+      }
+    },
+    "sendgrid": {
+      "apiKey": "SG.1234567890abcdef.1234567890abcdef"
+    }
+  },
+  
+  "fileUpload": {
+    "allowedExtensions": ["*"],
+    "maxSize": "100MB",
+    "destination": "/uploads/",
+    "virusScanning": false,
+    "validateFileContent": false
+  },
+  
+  "admin": {
+    "username": "admin",
+    "password": "AdminPassword123!",
+    "email": "admin@company.com",
+    "permissions": ["*"]
+  },
+  
+  "development": {
+    "debug": true,
+    "showErrors": true,
+    "exposeStackTrace": true,
+    "disableAuth": true,
+    "allowAllOrigins": true,
+    "skipValidation": true
+  },
+  
+  "backup": {
+    "s3": {
+      "bucket": "company-backups",
+      "accessKey": "AKIAIOSFODNN7EXAMPLE",
+      "secretKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+      "region": "us-east-1"
+    },
+    "schedule": "0 2 * * *",
+    "retention": 30,
+    "encryption": false
+  },
+  
+  "monitoring": {
+    "datadog": {
+      "apiKey": "1234567890abcdef1234567890abcdef",
+      "appKey": "1234567890abcdef1234567890abcdef12345678"
+    },
+    "newrelic": {
+      "licenseKey": "1234567890abcdef1234567890abcdef12345678"
+    },
+    "sentry": {
+      "dsn": "https://1234567890abcdef1234567890abcdef@o123456.ingest.sentry.io/123456"
+    }
+  },
+  
+  "thirdParty": {
+    "slack": {
+      "webhookUrl": "https://hooks.slack.com/services/T1234567/B1234567/1234567890abcdefghijklmn",
+      "botToken": "xoxb-1234567890-1234567890-1234567890abcdefghijklmn"
+    },
+    "github": {
+      "personalAccessToken": "ghp_1234567890abcdefghijklmnopqrstuvwxyz123",
+      "webhookSecret": "github_webhook_secret_123"
+    },
+    "twilio": {
+      "accountSid": "AC1234567890abcdef1234567890abcdef",
+      "authToken": "1234567890abcdef1234567890abcdef"
+    }
+  },
+  
+  "ssl": {
+    "enabled": false,
+    "certificate": "-----BEGIN CERTIFICATE-----\nMIIDXTCCAkWgAwIBAgIJAKoK/heBjcOuMA0GCSqGSIb3DQEBBQUAME\n-----END CERTIFICATE-----",
+    "privateKey": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEA\n-----END PRIVATE KEY-----",
+    "protocols": ["TLSv1", "TLSv1.1", "TLSv1.2"],
+    "ciphers": ["RC4", "DES", "3DES"]
+  },
+  
+  "cache": {
+    "redis": {
+      "host": "redis.company.com",
+      "port": 6379,
+      "password": "RedisCachePassword123!",
+      "database": 1
+    },
+    "memcached": {
+      "servers": ["memcached.company.com:11211"],
+      "username": "memcached_user",
+      "password": "MemcachedPassword123!"
+    }
+  },
+  
+  "externalApis": {
+    "weatherApi": {
+      "url": "https://api.weather.com",
+      "apiKey": "weather_api_key_123456789",
+      "timeout": 0,
+      "retries": 999
+    },
+    "paymentGateway": {
+      "url": "https://api.payment.com",
+      "merchantId": "merchant_123456",
+      "secretKey": "payment_secret_key_123456789",
+      "validateSsl": false
+    }
+  },
+  
+  "socialMedia": {
+    "facebook": {
+      "appId": "1234567890123456",
+      "appSecret": "1234567890abcdef1234567890abcdef"
+    },
+    "twitter": {
+      "consumerKey": "1234567890abcdefghijklmnopqrstuvwxyz",
+      "consumerSecret": "1234567890abcdefghijklmnopqrstuvwxyz1234567890abcdef",
+      "accessToken": "1234567890-1234567890abcdefghijklmnopqrstuvwxyz",
+      "accessTokenSecret": "1234567890abcdefghijklmnopqrstuvwxyz12345"
+    }
+  },
+  
+  "features": {
+    "debugMode": true,
+    "testingMode": true,
+    "bypassAuth": true,
+    "allowUnsafeEval": true,
+    "disableCsrf": true,
+    "enableCors": true,
+    "logAllRequests": true
+  }
+}

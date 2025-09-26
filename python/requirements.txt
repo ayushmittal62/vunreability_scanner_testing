@@ -1,0 +1,55 @@
+# Vulnerable Python dependencies for testing
+# WARNING: These dependencies contain known vulnerabilities
+
+# VULNERABILITY 1: Outdated packages with known CVEs
+Flask==0.12.2              # CVE-2018-1000656: Denial of Service
+requests==2.18.4           # CVE-2018-18074: Server-side request forgery
+Jinja2==2.9.6             # CVE-2019-10906: Sandbox escape
+PyYAML==3.12              # CVE-2017-18342: Arbitrary code execution
+Pillow==5.2.0             # CVE-2019-16865: Buffer overflow
+urllib3==1.21.1           # CVE-2018-20060: Cross-host redirect vulnerability
+
+# VULNERABILITY 2: Packages with deserialization issues
+pickle-mixin==1.0.2       # Unsafe deserialization
+pyyaml==3.13             # YAML deserialization vulnerabilities
+
+# VULNERABILITY 3: Cryptographically weak packages
+cryptography==1.7.1       # Outdated crypto library
+pyOpenSSL==17.5.0         # SSL/TLS vulnerabilities
+passlib==1.6.5           # Weak password hashing
+
+# VULNERABILITY 4: XML processing vulnerabilities
+lxml==3.7.3               # CVE-2018-19787: XXE vulnerabilities
+defusedxml==0.4.1         # Outdated XML security library
+
+# VULNERABILITY 5: SQL injection prone packages
+SQLAlchemy==1.1.15        # Older version with potential SQL injection issues
+psycopg2==2.7.3.2         # PostgreSQL adapter vulnerabilities
+
+# VULNERABILITY 6: Web framework vulnerabilities
+Django==1.11.20           # Multiple CVEs in older Django versions
+tornado==4.5.3            # Web server vulnerabilities
+
+# VULNERABILITY 7: Serialization vulnerabilities
+jsonpickle==0.9.6         # JSON serialization issues
+marshmallow==2.15.6       # Data serialization vulnerabilities
+
+# VULNERABILITY 8: File processing vulnerabilities
+openpyxl==2.4.8           # Excel file processing issues
+python-docx==0.8.6        # Document processing vulnerabilities
+
+# VULNERABILITY 9: Network libraries with issues
+paramiko==2.1.1           # SSH client vulnerabilities
+ftputil==3.3.1            # FTP client security issues
+
+# VULNERABILITY 10: Authentication/Authorization issues
+oauthlib==2.0.7           # OAuth implementation flaws
+python-jose==1.4.0        # JWT implementation issues
+
+# Development dependencies (also vulnerable)
+pytest==3.6.4             # Test framework vulnerabilities
+setuptools==39.2.0        # Package installation vulnerabilities
+
+# Note: In a real testing environment, you might want to install specific
+# versions that are known to have vulnerabilities, but be very careful
+# not to use these in production!

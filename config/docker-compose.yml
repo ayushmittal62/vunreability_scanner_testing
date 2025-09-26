@@ -1,0 +1,221 @@
+# Docker Compose configuration with multiple security vulnerabilities
+# WARNING: Contains intentional security flaws for testing purposes
+
+version: '3.8'
+
+services:
+  # VULNERABILITY 1: Container running as root
+  vulnerable-web:
+    image: nginx:1.16.1  # Outdated version with CVEs
+    container_name: vulnerable-web
+    ports:
+      - "80:80"     # HTTP instead of HTTPS
+      - "443:443"
+    volumes:
+      - ./web:/var/www/html:rw  # Read-write mount
+      - /etc/passwd:/etc/passwd:ro  # Mounting sensitive host files
+      - /var/run/docker.sock:/var/run/docker.sock  # Docker socket exposure
+    environment:
+      # VULNERABILITY 2: Hardcoded secrets in environment
+      - MYSQL_ROOT_PASSWORD=SuperSecretPassword123!
+      - API_KEY=sk_live_1234567890abcdef
+      - JWT_SECRET=hardcoded_jwt_secret_12345
+      - AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+      - AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+      - STRIPE_SECRET_KEY=sk_live_51HvjC2SIvqyuQm6g2Q3JvGKx8r9YfZmCqB1hHhR
+    # VULNERABILITY 3: No security options
+    privileged: true  # Dangerous privilege escalation
+    user: root
+    # VULNERABILITY 4: Insecure network mode
+    network_mode: host  # Bypasses Docker networking isolation
+    restart: unless-stopped
+
+  # VULNERABILITY 5: Insecure database configuration
+  vulnerable-db:
+    image: mysql:5.7.20  # Vulnerable version
+    container_name: vulnerable-db
+    ports:
+      - "3306:3306"  # Exposed to all interfaces
+      - "33060:33060"  # X Protocol exposed
+    environment:
+      - MYSQL_ROOT_PASSWORD=root123  # Weak password
+      - MYSQL_DATABASE=vulnerable_app
+      - MYSQL_USER=admin
+      - MYSQL_PASSWORD=admin123  # Weak password
+      - MYSQL_ALLOW_EMPTY_PASSWORD=yes  # Allows empty passwords
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --skip-ssl  # Disables SSL
+      --skip-grant-tables  # Disables authentication
+      --log-raw  # Logs passwords in plain text
+      --general-log=1
+      --general-log-file=/var/log/mysql/general.log
+    user: root
+    privileged: true
+
+  # VULNERABILITY 6: Insecure Redis configuration
+  vulnerable-cache:
+    image: redis:4.0.14  # Vulnerable version
+    container_name: vulnerable-cache
+    ports:
+      - "6379:6379"  # Exposed without authentication
+    command: >
+      redis-server
+      --protected-mode no  # Disables protected mode
+      --bind 0.0.0.0  # Binds to all interfaces
+      --appendonly yes
+      --save ""  # Disables snapshots
+      --tcp-keepalive 0
+    volumes:
+      - redis_data:/data
+      - /tmp:/tmp:rw  # Mounting host tmp directory
+
+  # VULNERABILITY 7: Vulnerable application server
+  vulnerable-app:
+    build: 
+      context: .
+      dockerfile: Dockerfile.insecure  # References insecure Dockerfile
+    container_name: vulnerable-app
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+      - "9999:9999"  # Debug port exposed
+    environment:
+      - NODE_ENV=development  # Development mode in production
+      - DEBUG=*  # Debug mode enabled
+      - DATABASE_URL=mysql://root:SuperSecretPassword123!@vulnerable-db:3306/vulnerable_app
+      - REDIS_URL=redis://vulnerable-cache:6379
+      - SESSION_SECRET=insecure_session_secret
+      - ENCRYPTION_KEY=weak_encryption_key_123
+    volumes:
+      - ./app:/app:rw
+      - ./uploads:/app/uploads:rw
+      - /var/log:/app/logs:rw  # Host log directory mounted
+    depends_on:
+      - vulnerable-db
+      - vulnerable-cache
+    user: root
+    privileged: true
+    # VULNERABILITY 8: Insecure capabilities
+    cap_add:
+      - SYS_ADMIN
+      - NET_ADMIN
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined  # Disables seccomp
+      - apparmor:unconfined  # Disables AppArmor
+
+  # VULNERABILITY 9: Exposed management services
+  vulnerable-admin:
+    image: adminer:4.7.5  # Database administration tool
+    container_name: vulnerable-admin
+    ports:
+      - "8090:8080"  # Exposed without authentication
+    environment:
+      - ADMINER_DEFAULT_SERVER=vulnerable-db
+    depends_on:
+      - vulnerable-db
+
+  # VULNERABILITY 10: Insecure monitoring
+  vulnerable-monitor:
+    image: prom/prometheus:v2.20.1  # Outdated version
+    container_name: vulnerable-monitor
+    ports:
+      - "9090:9090"  # Prometheus exposed
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--web.enable-admin-api'  # Enables admin API
+
+  # VULNERABILITY 11: Message queue without authentication
+  vulnerable-queue:
+    image: rabbitmq:3.8.2-management  # Vulnerable version
+    container_name: vulnerable-queue
+    ports:
+      - "5672:5672"   # AMQP port exposed
+      - "15672:15672" # Management UI exposed
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest  # Default credentials
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  # VULNERABILITY 12: FTP server with plain text
+  vulnerable-ftp:
+    image: stilliard/pure-ftpd:hardened
+    container_name: vulnerable-ftp
+    ports:
+      - "21:21"
+      - "30000-30009:30000-30009"
+    environment:
+      - PUBLICHOST=localhost
+      - FTP_USER_NAME=ftpuser
+      - FTP_USER_PASS=ftppass123  # Weak password
+      - FTP_USER_HOME=/home/ftpuser
+    volumes:
+      - ./ftp-data:/home/ftpuser:rw
+      - ./ftp-data:/etc/pure-ftpd/passwd
+
+  # VULNERABILITY 13: LDAP server with weak configuration
+  vulnerable-ldap:
+    image: osixia/openldap:1.3.0  # Potentially vulnerable version
+    container_name: vulnerable-ldap
+    ports:
+      - "389:389"   # LDAP port exposed
+      - "636:636"   # LDAPS port
+    environment:
+      - LDAP_ADMIN_PASSWORD=admin123  # Weak admin password
+      - LDAP_CONFIG_PASSWORD=config123
+      - LDAP_DOMAIN=vulnerable.local
+      - LDAP_BASE_DN=dc=vulnerable,dc=local
+      - LDAP_TLS_VERIFY_CLIENT=never  # Disables client certificate verification
+    volumes:
+      - ldap_data:/var/lib/ldap
+      - ldap_config:/etc/ldap/slapd.d
+
+volumes:
+  mysql_data:
+    driver: local
+    # VULNERABILITY 14: No encryption for sensitive data volumes
+  redis_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  ldap_data:
+    driver: local
+  ldap_config:
+    driver: local
+
+networks:
+  default:
+    # VULNERABILITY 15: No network segmentation
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "true"  # Inter-container communication enabled
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16  # Predictable subnet
+
+# VULNERABILITY 16: Secrets exposed in plain text
+secrets:
+  db_password:
+    # Should use external secrets, but using inline
+    environment: MYSQL_ROOT_PASSWORD
+  api_key:
+    environment: API_KEY
+
+# VULNERABILITY 17: No resource limits
+# Missing resource constraints for CPU and memory
+# Missing health checks
+# Missing proper logging configuration
+# No security scanning
+# No image signature verification
